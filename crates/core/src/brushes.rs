@@ -472,8 +472,8 @@ const PICTURES_AT_ONCE: u64 = 64 << 20;
 impl crate::State {
     pub(crate) fn brush_display_name(&self, (set, index): (usize, usize)) -> Option<String> {
         let entry = self.library.get(set)?;
-        entry.brushes.get(index)?;
-        Some(entry.brush_display_name(index, &self.shipped))
+        let brush = entry.brushes.get(index)?;
+        Some(entry.brush_display_name(index, brush, &self.shipped))
     }
 
     /// The tools' brushes' pictures drawn ahead (see [`warm_pictures`]).
@@ -551,10 +551,10 @@ impl CanvasSession {
                     .brushes
                     .iter()
                     .enumerate()
-                    .map(|(i, _)| BrushInfo {
+                    .map(|(i, brush)| BrushInfo {
                         set: s as u32,
                         index: i as u32,
-                        name: set.brush_display_name(i, &st.shipped),
+                        name: set.brush_display_name(i, brush, &st.shipped),
                     })
                     .collect(),
             })
@@ -742,8 +742,8 @@ impl CanvasSession {
         let st = self.shared.lock();
         let entry = st.library.get(set as usize)?;
         let index = st.set_choice(set as usize).filter(|&i| i < entry.brushes.len()).unwrap_or(0);
-        entry.brushes.get(index)?;
-        Some(BrushInfo { set, index: index as u32, name: entry.brush_display_name(index, &st.shipped) })
+        let brush = entry.brushes.get(index)?;
+        Some(BrushInfo { set, index: index as u32, name: entry.brush_display_name(index, brush, &st.shipped) })
     }
 
     /// The colour (0xRRGGBB) the brush library shows its sample strokes in, if a plugin gives one by
@@ -899,9 +899,7 @@ impl CanvasSession {
         let set = u32::try_from((key >> 32) - 1).ok()?;
         let index = u32::try_from(key & 0xFFFF_FFFF).ok()?;
         let st = self.shared.lock();
-        let entry = st.library.get(set as usize)?;
-        entry.brushes.get(index as usize)?;
-        Some(crate::PanelBrush { set, index, name: entry.brush_display_name(index as usize, &st.shipped) })
+        Some(crate::PanelBrush { set, index, name: st.brush_display_name((set as usize, index as usize))? })
     }
 
     /// The key of the brush at `at` of the Recent set (its pinned brushes first, then the latest

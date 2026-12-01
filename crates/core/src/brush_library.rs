@@ -146,8 +146,7 @@ impl LibrarySet {
         })
     }
 
-    pub(crate) fn brush_has_stock_name(&self, index: usize, shipped: &[BrushSet]) -> bool {
-        let brush = &self.brushes[index];
+    pub(crate) fn brush_has_stock_name(&self, index: usize, brush: &Brush, shipped: &[BrushSet]) -> bool {
         brush.stock_name.unwrap_or_else(|| {
             self.origins
                 .get(index)
@@ -166,12 +165,11 @@ impl LibrarySet {
         }
     }
 
-    pub(crate) fn brush_display_name(&self, index: usize, shipped: &[BrushSet]) -> String {
-        let name = &self.brushes[index].name;
-        if self.brush_has_stock_name(index, shipped) {
-            crate::i18n::stock_brush_name(name, false)
+    pub(crate) fn brush_display_name(&self, index: usize, brush: &Brush, shipped: &[BrushSet]) -> String {
+        if self.brush_has_stock_name(index, brush, shipped) {
+            crate::i18n::stock_brush_name(&brush.name, false)
         } else {
-            name.clone()
+            brush.name.clone()
         }
     }
 
@@ -1525,12 +1523,10 @@ impl CanvasSession {
     pub fn quick_brush(&self, key: u64) -> Option<crate::brushes::BrushInfo> {
         let st = self.shared.lock();
         let &(_, (s, i)) = st.quick_brushes.iter().find(|q| q.0 == key)?;
-        let set = st.library.get(s)?;
-        set.brushes.get(i)?;
         Some(crate::brushes::BrushInfo {
             set: u32::try_from(s).ok()?,
             index: u32::try_from(i).ok()?,
-            name: set.brush_display_name(i, &st.shipped),
+            name: st.brush_display_name((s, i))?,
         })
     }
 
@@ -1672,11 +1668,12 @@ impl CanvasSession {
         }
         let mut st = self.shared.lock();
         let (s, i) = (set as usize, index as usize);
-        let Some(entry) = st.library.get(s) else { return false };
-        if entry.brushes.get(i).is_none() || entry.brush_display_name(i, &st.shipped) == name {
+        if st.brush_display_name((s, i)).as_deref() == Some(name.as_str()) {
             return false;
         }
-        let brush = &mut st.library[s].brushes[i];
+        let Some(brush) = st.library.get_mut(s).and_then(|entry| entry.brushes.get_mut(i)) else {
+            return false;
+        };
         brush.name = name;
         brush.stock_name = Some(false);
         true

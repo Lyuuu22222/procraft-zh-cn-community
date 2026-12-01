@@ -65,7 +65,12 @@ struct CardNames {
 
 impl CardSet {
     fn of_set(set: &LibrarySet, shipped: &[procraft_engine::library::BrushSet], chosen: Option<u32>) -> CardSet {
-        let brushes = (0..set.brushes.len()).filter(|&i| set.brush_has_stock_name(i, shipped)).collect();
+        let brushes = set
+            .brushes
+            .iter()
+            .enumerate()
+            .filter_map(|(i, brush)| set.brush_has_stock_name(i, brush, shipped).then_some(i))
+            .collect();
         CardSet {
             name: set.name.clone(),
             icon: set.icon,
@@ -142,10 +147,10 @@ impl Entry {
     }
 
     fn display_name(&self) -> String {
-        if self.stock_name.unwrap_or(self.stock) {
-            if let Some(suffix) = crate::i18n::default_library_suffix(&self.name) {
-                return format!("{}{suffix}", crate::tr(STOCK_NAME));
-            }
+        if self.stock_name.unwrap_or(self.stock)
+            && let Some(suffix) = crate::i18n::default_library_suffix(&self.name)
+        {
+            return format!("{}{suffix}", crate::tr(STOCK_NAME));
         }
         self.name.clone()
     }

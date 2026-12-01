@@ -54,7 +54,10 @@ impl BrushNames {
                 _ => tag,
             };
             if let Some((_, catalog)) = CATALOGS.iter().find(|(locale, _)| locale.eq_ignore_ascii_case(tag)) {
-                return serde_json::from_str(catalog).expect("brush names catalog");
+                match serde_json::from_str(catalog) {
+                    Ok(names) => return names,
+                    Err(err) => log::error!("brush names for {tag}: {err}"),
+                }
             }
         }
         Self::default()
