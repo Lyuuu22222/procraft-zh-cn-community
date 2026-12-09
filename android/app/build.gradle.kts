@@ -141,7 +141,7 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "io.github.artcraftandroid.procraft"
+        applicationId = "io.github.artcraftandroid.procraft.zhcn"
         minSdk = minApi
         targetSdk = 36
         versionCode = appVersionCode
@@ -233,7 +233,7 @@ abstract class LocalizedResources : DefaultTask() {
         writeWidgetStrings("uk", "Остання робота", "Відкриває в ProCraft роботу, яку ви редагували останньою.")
         writeWidgetStrings("ur", "حالیہ فن پارہ", "ProCraft میں وہ فن پارہ کھولتا ہے جس پر آپ نے آخری بار کام کیا تھا۔")
         writeWidgetStrings("vi", "Tác phẩm gần đây", "Mở tác phẩm bạn chỉnh sửa gần nhất trong ProCraft.")
-        writeWidgetStrings("b+zh+Hans", "最近的作品", "打开 ProCraft 中上次编辑的作品。")
+        writeWidgetStrings("b+zh+Hans", "最近的作品", "打开在 ProCraft 中上次编辑的作品。")
         writeWidgetStrings("b+zh+Hant", "最近的作品", "在 ProCraft 中開啟上次編輯的作品。")
         val locales = outputDir.file("xml/procraft_locales.xml").get().asFile
         locales.parentFile.mkdirs()
@@ -283,7 +283,6 @@ abstract class LocalizedResources : DefaultTask() {
             """
             <?xml version="1.0" encoding="utf-8"?>
             <resources>
-                <string name="app_name">ProCraft</string>
                 <string name="widget_recent_name">$name</string>
                 <string name="widget_recent_description">$description</string>
             </resources>
