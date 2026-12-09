@@ -1,3 +1,5 @@
+> **简体中文社区版** · [下载安装 APK](https://github.com/Lyuuu22222/ProCraft-zh-CN/releases/tag/v0.0.8-beta-zh-CN) · [中文说明与构建方法](README.zh-CN.md)
+
 <p align="center">
   <img src="assets/app-icon/procraft-1024.png" alt="ProCraft's app icon: a paintbrush in a warm-to-cool blend on a black tile" width="128">
 </p>

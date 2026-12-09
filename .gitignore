@@ -1,5 +1,7 @@
 /target/
 /dist/
+/.local-tools/
+/.local-build/
 **/*.rs.bk
 
 # JVM crash reports
