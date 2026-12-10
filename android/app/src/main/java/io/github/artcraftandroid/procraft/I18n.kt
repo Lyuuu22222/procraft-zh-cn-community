@@ -18,7 +18,7 @@ class ProCraftApplication : Application() {
 
 private var preferred = emptyList<String>()
 @Volatile private var messages = emptyMap<String, String>()
-private val slot = Regex("\\{([0-9]+)}")
+private val slot = Regex("""\{([0-9]+)\}""")
 
 internal fun updateLanguage(configuration: Configuration) {
     val locales = configuration.locales

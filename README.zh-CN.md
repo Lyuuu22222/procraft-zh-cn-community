@@ -1,12 +1,12 @@
-# ProCraft 简体中文社区构建
+# 绘板 · 简体中文社区版
 
-这是 ProCraft 0.0.8-beta 的 Android 社区构建。界面跟随 Android 语言设置。Android 13 及以上可在系统的应用语言设置中单独选择「简体中文」，旧版 Android 可将系统语言设为简体中文。
+这是基于 ProCraft 的 Android 简体中文社区构建，当前版本为 `0.0.8-beta.4`。界面跟随 Android 语言设置。Android 13 及以上可在系统的应用语言设置中单独选择「简体中文」，旧版 Android 可将系统语言设为简体中文。
 
 社区版显示为「ProCraft 简体中文」，安装包名为 `io.github.artcraftandroid.procraft.zhcn`，可与官方版同时安装。两者的应用数据独立保存，可通过应用的导出、导入功能转移作品。
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/Lyuuu22222/ProCraft-zh-CN/releases/tag/v0.0.8-beta-zh-CN) 下载 `ProCraft-0.0.8-beta-zh-CN-arm64-v8a.apk`，适用于 Android 8.0 及以上的 ARM64 设备。将 APK 传到设备后打开安装。发布页的 `SHA256SUMS.txt` 记录安装包的 SHA-256。
+从 [GitHub Releases](https://github.com/Lyuuu22222/android-paint-zh-cn/releases/tag/v0.0.8-beta.4-zh-CN) 下载 `ProCraft-0.0.8-beta.4-zh-CN-arm64-v8a.apk`，适用于 Android 8.0 及以上的 ARM64 设备。将 APK 传到设备后打开安装。发布页附有 SHA-256 校验值和许可文件。
 
 ## 本地化范围
 

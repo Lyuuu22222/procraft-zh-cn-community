@@ -633,7 +633,7 @@ fun GalleryScreen(vm: CanvasViewModel) {
                     GalleryAction.PHOTO -> tr("Photo")
                     GalleryAction.STACK -> tr("Stack")
                     GalleryAction.PREVIEW -> tr("Preview")
-                    GalleryAction.SHARE -> "Share"
+                    GalleryAction.SHARE -> tr("Share")
                     GalleryAction.DUPLICATE -> tr("Duplicate")
                     GalleryAction.DELETE -> tr("Delete")
                     GalleryAction.MORE -> tr("More")
@@ -974,10 +974,11 @@ private fun GalleryTitle(text: String, ink: Color, fit: io.github.artcraftandroi
 /** A capsule button's face: its name, or, More alone in the capsule, its glyph. */
 @Composable
 private fun CapsuleLabel(b: io.github.artcraftandroid.procraft.core.GalleryButton, fit: io.github.artcraftandroid.procraft.core.GalleryHeaderFit, ink: Color) {
+    val label = tr(b.label)
     if (b.action == GalleryAction.MORE && fit.buttons.size == 1) {
-        Icon(PcIcons.More, contentDescription = b.label, tint = ink, modifier = Modifier.size(24.dp))
+        Icon(PcIcons.More, contentDescription = label, tint = ink, modifier = Modifier.size(24.dp))
     } else {
-        Text(b.label, color = ink, fontSize = 16.sp)
+        Text(label, color = ink, fontSize = 16.sp)
     }
 }
 
@@ -1375,7 +1376,7 @@ private fun SwipeActions(open: Float, modifier: Modifier, onShare: (androidx.com
                     .background(if (delete) SwipeDeleteFill else SwipePillFill).clickable(onClick = action),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, color = if (delete) Color.White else SwipePillInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(tr(label), color = if (delete) Color.White else SwipePillInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
     }

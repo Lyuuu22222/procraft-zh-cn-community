@@ -9803,7 +9803,7 @@ class CanvasViewModel(app: Application) : AndroidViewModel(app) {
         transformBox = s.transformBegin()
         // nothing there to move: it says so and stays out of transform
         if (transformBox == null) {
-            showNotice(s.transformRefusal())
+            showNotice(tr(s.transformRefusal()))
             return
         }
         // a warp lays its mesh over what began

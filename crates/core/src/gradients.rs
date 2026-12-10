@@ -1,6 +1,6 @@
 //! Gradient Map's gradient library, the same in every app: kept in a JSON file the app names
-//! (`{"gradients": [{"name", "stops": [[position, 0xAARRGGBB], ...]}]}`), each change written at
-//! once; with nothing kept yet it holds ours.
+//! (`{"gradients": [{"name", "stockName", "stops": [[position, 0xAARRGGBB], ...]}]}`), each change
+//! written at once; with nothing kept yet it holds ours.
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -17,6 +17,12 @@ pub struct GradientStop {
 pub struct GradientInfo {
     pub name: String,
     pub stops: Vec<GradientStop>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct StoredGradient {
+    info: GradientInfo,
+    stock_name: bool,
 }
 
 /// ProCraft's own gradients.
@@ -57,9 +63,10 @@ pub fn colour_at(g: &GradientInfo, p: f32) -> u32 {
     stops.last().map_or(0, |s| s.rgb)
 }
 
-fn read(text: &str) -> Option<Vec<GradientInfo>> {
+fn read(text: &str) -> Option<Vec<StoredGradient>> {
     let root: serde_json::Value = serde_json::from_str(text).ok()?;
-    let list: Vec<GradientInfo> = root
+    let presets = ours();
+    let list: Vec<StoredGradient> = root
         .get("gradients")?
         .as_array()?
         .iter()
@@ -75,19 +82,25 @@ fn read(text: &str) -> Option<Vec<GradientInfo>> {
                     Some(GradientStop { position: position.clamp(0.0, 1.0), rgb: (colour & 0xFF_FFFF) as u32 })
                 })
                 .collect::<Vec<_>>();
-            (stops.len() >= 2).then_some(GradientInfo { name, stops })
+            if stops.len() < 2 {
+                return None;
+            }
+            let info = GradientInfo { name, stops };
+            // Older files kept no stock marker. Recognize presets by both their name and stops.
+            let stock_name = g.get("stockName").and_then(|v| v.as_bool()).unwrap_or_else(|| presets.contains(&info));
+            Some(StoredGradient { info, stock_name })
         })
         .collect();
     (!list.is_empty()).then_some(list)
 }
 
-fn write(list: &[GradientInfo]) -> String {
+fn write(list: &[StoredGradient]) -> String {
     let gradients: Vec<serde_json::Value> = list
         .iter()
         .map(|g| {
             let stops: Vec<serde_json::Value> =
-                g.stops.iter().map(|s| serde_json::json!([s.position, i64::from(s.rgb) | 0xFF00_0000])).collect();
-            serde_json::json!({ "name": g.name, "stops": stops })
+                g.info.stops.iter().map(|s| serde_json::json!([s.position, i64::from(s.rgb) | 0xFF00_0000])).collect();
+            serde_json::json!({ "name": g.info.name, "stockName": g.stock_name, "stops": stops })
         })
         .collect();
     serde_json::json!({ "gradients": gradients }).to_string()
@@ -97,7 +110,7 @@ fn write(list: &[GradientInfo]) -> String {
 #[derive(uniffi::Object)]
 pub struct Gradients {
     file: Option<PathBuf>,
-    kept: Mutex<Vec<GradientInfo>>,
+    kept: Mutex<Vec<StoredGradient>>,
 }
 
 #[uniffi::export]
@@ -106,17 +119,29 @@ impl Gradients {
     #[uniffi::constructor]
     pub fn open(path: String) -> Arc<Gradients> {
         let file = PathBuf::from(path);
-        let kept = std::fs::read_to_string(&file).ok().and_then(|t| read(&t)).unwrap_or_else(ours);
+        let kept = std::fs::read_to_string(&file)
+            .ok()
+            .and_then(|t| read(&t))
+            .unwrap_or_else(|| ours().into_iter().map(|info| StoredGradient { info, stock_name: true }).collect());
         Arc::new(Gradients { file: Some(file), kept: Mutex::new(kept) })
     }
 
     pub fn list(&self) -> Vec<GradientInfo> {
-        self.kept().clone()
+        self.kept()
+            .iter()
+            .map(|g| {
+                let mut info = g.info.clone();
+                if g.stock_name {
+                    info.name = crate::tr(&info.name).to_owned();
+                }
+                info
+            })
+            .collect()
     }
 
     /// The colour gradient `index` has at `p` (0..1), 0xRRGGBB.
     pub fn colour_at(&self, index: u32, p: f32) -> u32 {
-        self.kept().get(index as usize).map_or(0, |g| colour_at(g, p))
+        self.kept().get(index as usize).map_or(0, |g| colour_at(&g.info, p))
     }
 
     /// A new gradient, black to white, just after `after`; returns where it went.
@@ -126,7 +151,8 @@ impl Gradients {
             at = (after as usize + 1).min(list.len());
             let stops =
                 vec![GradientStop { position: 0.0, rgb: 0x000000 }, GradientStop { position: 1.0, rgb: 0xFFFFFF }];
-            list.insert(at, GradientInfo { name: "Gradient".into(), stops });
+            let info = GradientInfo { name: "Gradient".into(), stops };
+            list.insert(at, StoredGradient { info, stock_name: false });
         });
         at as u32
     }
@@ -158,7 +184,8 @@ impl Gradients {
         }
         self.change(|list| {
             if let Some(g) = list.get_mut(index as usize) {
-                g.name = name;
+                g.info.name = name;
+                g.stock_name = false;
             }
         });
     }
@@ -169,9 +196,9 @@ impl Gradients {
         self.change(|list| {
             if let Some(g) = list.get_mut(index as usize) {
                 let position = position.clamp(0.0, 1.0);
-                let rgb = colour_at(g, position);
-                g.stops.push(GradientStop { position, rgb });
-                at = g.stops.len() - 1;
+                let rgb = colour_at(&g.info, position);
+                g.info.stops.push(GradientStop { position, rgb });
+                at = g.info.stops.len() - 1;
             }
         });
         at as u32
@@ -179,7 +206,7 @@ impl Gradients {
 
     pub fn move_stop(&self, index: u32, stop: u32, position: f32) {
         self.change(|list| {
-            if let Some(s) = list.get_mut(index as usize).and_then(|g| g.stops.get_mut(stop as usize)) {
+            if let Some(s) = list.get_mut(index as usize).and_then(|g| g.info.stops.get_mut(stop as usize)) {
                 s.position = position.clamp(0.0, 1.0);
             }
         });
@@ -187,7 +214,7 @@ impl Gradients {
 
     pub fn set_stop_colour(&self, index: u32, stop: u32, rgb: u32) {
         self.change(|list| {
-            if let Some(s) = list.get_mut(index as usize).and_then(|g| g.stops.get_mut(stop as usize)) {
+            if let Some(s) = list.get_mut(index as usize).and_then(|g| g.info.stops.get_mut(stop as usize)) {
                 s.rgb = rgb & 0xFF_FFFF;
             }
         });
@@ -197,22 +224,22 @@ impl Gradients {
     pub fn delete_stop(&self, index: u32, stop: u32) {
         self.change(|list| {
             if let Some(g) = list.get_mut(index as usize)
-                && g.stops.len() > 2
-                && (stop as usize) < g.stops.len()
+                && g.info.stops.len() > 2
+                && (stop as usize) < g.info.stops.len()
             {
-                g.stops.remove(stop as usize);
+                g.info.stops.remove(stop as usize);
             }
         });
     }
 }
 
 impl Gradients {
-    fn kept(&self) -> std::sync::MutexGuard<'_, Vec<GradientInfo>> {
+    fn kept(&self) -> std::sync::MutexGuard<'_, Vec<StoredGradient>> {
         self.kept.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     /// Changes the library and writes it out at once.
-    fn change(&self, f: impl FnOnce(&mut Vec<GradientInfo>)) {
+    fn change(&self, f: impl FnOnce(&mut Vec<StoredGradient>)) {
         let mut list = self.kept();
         f(&mut list);
         let Some(file) = &self.file else { return };
@@ -245,9 +272,21 @@ mod tests {
         let android = r#"{"gradients":[{"name":"Mine","stops":[[0,4278190080],[0.5,4294901760],[1,4294967295]]},{"name":"Short","stops":[[0,4278190080]]}]}"#;
         let list = read(android).expect("read");
         assert_eq!(list.len(), 1);
-        assert_eq!(list[0].stops[1].rgb, 0xFF0000);
+        assert_eq!(list[0].info.stops[1].rgb, 0xFF0000);
+        assert!(!list[0].stock_name);
         assert_eq!(read(&write(&list)), Some(list));
         assert_eq!(read("{}"), None);
+    }
+
+    #[test]
+    fn legacy_stock_names_are_recognized_and_explicit_custom_names_are_kept() {
+        let old = r#"{"gradients":[{"name":"Graphite","stops":[[0,4278190080],[1,4294967295]]},{"name":"Graphite","stops":[[0,4278190080],[1,4294901760]]}]}"#;
+        let mut list = read(old).expect("legacy gradients");
+        assert!(list[0].stock_name);
+        assert!(!list[1].stock_name);
+
+        list[0].stock_name = false;
+        assert_eq!(read(&write(&list)), Some(list));
     }
 
     #[test]

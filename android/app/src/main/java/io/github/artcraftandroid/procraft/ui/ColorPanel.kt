@@ -591,7 +591,7 @@ internal fun FloatingClose(modifier: Modifier, onClose: () -> Unit) {
 @Composable
 private fun FloatingPalettes(vm: CanvasViewModel, c: ColorPick) {
     Row(Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp).fillMaxWidth().height(36.dp).clip(RoundedCornerShape(9.dp)).background(FloatingGroup)) {
-        for ((i, label) in listOf(tr("Compact"), "Cards").withIndex()) {
+        for ((i, label) in listOf(tr("Compact"), tr("Cards")).withIndex()) {
             val on = vm.paletteCards == (i == 1)
             Box(
                 Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(9.dp)).background(if (on) Pc.Accent else Color.Transparent).clickable { vm.changePaletteCards(i == 1) },
@@ -686,7 +686,7 @@ internal fun CompactTabs(mode: ColorMode, onMode: (ColorMode) -> Unit) {
         for ((m, icon, label) in Modes) {
             Box(Modifier.weight(1f).fillMaxSize().clickable { onMode(m) }, contentAlignment = Alignment.Center) {
                 // the tabs' 36-unit glyphs, a little smaller here
-                Icon(icon, contentDescription = label, tint = if (m == mode) Pc.Accent else Pc.PanelTitle, modifier = Modifier.requiredSize(33.dp))
+                Icon(icon, contentDescription = tr(label), tint = if (m == mode) Pc.Accent else Pc.PanelTitle, modifier = Modifier.requiredSize(33.dp))
             }
         }
     }
@@ -1416,7 +1416,7 @@ private fun Palettes(vm: CanvasViewModel, c: ColorPick, listHeight: Dp) {
             ) {
                 // drawn in a 21 x 32 frame, shown as it is
                 Icon(icon, contentDescription = null, tint = if (on) Color.White else Pc.PanelTitle, modifier = Modifier.requiredSize(21.dp, 32.dp))
-                Text(label, color = if (on) Color.White else Pc.PanelTitle, fontSize = 15.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.padding(start = 6.dp))
+                Text(tr(label), color = if (on) Color.White else Pc.PanelTitle, fontSize = 15.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.padding(start = 6.dp))
             }
         }
     }
@@ -1979,7 +1979,7 @@ private fun ShortBottomMenu(vm: CanvasViewModel, history: Boolean, modifier: Mod
                     look.width(252.dp).clip(RoundedCornerShape(17.dp)).background(Pc.GlassMenuOverPanel)
                         .border(1.dp, Pc.GlassMenuEdge, RoundedCornerShape(17.dp)).padding(top = 6.dp, bottom = if (history) 9.5.dp else 7.dp),
                 ) {
-                    for ((label, on) in listOf("Color history" to true, "Active palette" to false)) {
+                    for ((label, on) in listOf(tr("Color history") to true, tr("Active palette") to false)) {
                         Row(
                             Modifier.fillMaxWidth().height(40.dp).clickable {
                                 vm.changeColorHistoryShown(on)
@@ -2034,7 +2034,7 @@ private val Modes = listOf(
 private fun ModeTabs(vm: CanvasViewModel) {
     Row(Modifier.fillMaxWidth().height(70.dp)) {
         for ((mode, icon, label) in Modes) {
-            ModeTab(icon, label, selected = vm.colorMode == mode, Modifier.weight(1f)) { vm.colorMode = mode }
+            ModeTab(icon, tr(label), selected = vm.colorMode == mode, Modifier.weight(1f)) { vm.colorMode = mode }
         }
     }
 }

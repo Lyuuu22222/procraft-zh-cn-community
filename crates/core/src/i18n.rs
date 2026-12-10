@@ -64,6 +64,21 @@ const CATALOGS: &[Catalog] = &[
     ("zh-Hant", traditional_chinese::MESSAGES),
 ];
 
+// Additional messages for the Simplified Chinese edition.
+const ZH_HANS_EXTRA: &Messages = &[
+    ("Ember", "余烬"),
+    ("Glacier", "冰川"),
+    ("Moss", "苔藓"),
+    ("Citrus", "柑橘"),
+    ("Graphite", "石墨"),
+    ("Lagoon", "潟湖"),
+    ("Rasterize the text to transform it", "请先栅格化文字图层，再进行变换"),
+    ("Rasterize the layer to transform it", "请先栅格化此图层，再进行变换"),
+    ("Nothing is selected on this layer", "选区内没有此图层的内容"),
+    ("This group is empty", "此图层组为空"),
+    ("This layer is empty", "此图层为空"),
+];
+
 #[derive(Default)]
 struct Language {
     preferred: Vec<String>,
@@ -118,8 +133,9 @@ pub fn app_language() -> &'static str {
 pub fn configure_app_language(preferred: Vec<String>) -> HashMap<String, String> {
     let preferred = preferred.iter().map(|tag| language_tag(tag)).filter(|tag| !tag.is_empty()).collect::<Vec<_>>();
     let mut messages = HashMap::new();
-    for (_, catalog) in catalogs(&preferred, CATALOGS) {
-        for &(key, text) in catalog {
+    for (locale, catalog) in catalogs(&preferred, CATALOGS) {
+        let extra = if locale == "zh-Hans" { ZH_HANS_EXTRA } else { &[] };
+        for &(key, text) in catalog.iter().chain(extra) {
             messages.entry(key).or_insert(text);
         }
     }

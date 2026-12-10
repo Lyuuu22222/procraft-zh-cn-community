@@ -1494,7 +1494,12 @@ private fun OptionsChoice(label: String, chosen: Boolean, height: Dp, first: Boo
 fun HalftonePanel(vm: CanvasViewModel, modifier: Modifier = Modifier) {
     OptionsPanel(507.dp, 66.dp, modifier, 16.dp) {
         val kinds = listOf(HalftoneKind.FULL_COLOR, HalftoneKind.SCREEN_PRINT, HalftoneKind.NEWSPAPER)
-        KindsSwitch(475.dp, listOf(Kind(PcIcons.HalftoneFull, "Full Color", 140.dp), Kind(PcIcons.HalftoneScreen, "Screen Print", 157.dp), Kind(PcIcons.HalftoneNews, "Newspaper", 151.dp)), kinds.indexOf(vm.halftoneKind)) {
+        val options = listOf(
+            Kind(PcIcons.HalftoneFull, tr("Full Color"), 140.dp),
+            Kind(PcIcons.HalftoneScreen, tr("Screen Print"), 157.dp),
+            Kind(PcIcons.HalftoneNews, tr("Newspaper"), 151.dp),
+        )
+        KindsSwitch(475.dp, options, kinds.indexOf(vm.halftoneKind)) {
             vm.chooseHalftoneKind(kinds[it])
         }
     }
@@ -1505,7 +1510,11 @@ fun HalftonePanel(vm: CanvasViewModel, modifier: Modifier = Modifier) {
 fun PerspectivePanel(vm: CanvasViewModel, modifier: Modifier = Modifier) {
     OptionsPanel(492.dp, 66.dp, modifier, 16.dp) {
         val kinds = listOf(PerspectiveKind.POSITIONAL, PerspectiveKind.DIRECTIONAL)
-        KindsSwitch(460.dp, listOf(Kind(PcIcons.PerspectivePositional, "Positional", 205.dp), Kind(PcIcons.PerspectiveDirectional, "Directional", 211.5.dp)), kinds.indexOf(vm.perspectiveKind)) {
+        val options = listOf(
+            Kind(PcIcons.PerspectivePositional, tr("Positional"), 205.dp),
+            Kind(PcIcons.PerspectiveDirectional, tr("Directional"), 211.5.dp),
+        )
+        KindsSwitch(460.dp, options, kinds.indexOf(vm.perspectiveKind)) {
             vm.choosePerspectiveKind(kinds[it])
         }
     }
@@ -1516,11 +1525,19 @@ fun PerspectivePanel(vm: CanvasViewModel, modifier: Modifier = Modifier) {
 fun ChromaticPanel(vm: CanvasViewModel, modifier: Modifier = Modifier) {
     OptionsPanel(668.dp, 120.dp, modifier, 8.dp) {
         val kinds = listOf(ChromaticKind.PERSPECTIVE, ChromaticKind.DISPLACE)
-        KindsSwitch(428.dp, listOf(Kind(PcIcons.ChromaPerspective, "Perspective", 204.dp), Kind(PcIcons.ChromaDisplace, "Displace", 204.dp)), kinds.indexOf(vm.chromaKind)) {
+        val options = listOf(
+            Kind(PcIcons.ChromaPerspective, tr("Perspective"), 204.dp),
+            Kind(PcIcons.ChromaDisplace, tr("Displace"), 204.dp),
+        )
+        KindsSwitch(428.dp, options, kinds.indexOf(vm.chromaKind)) {
             vm.chooseChromaKind(kinds[it])
         }
         Spacer(Modifier.height(12.dp))
-        val names = if (vm.chromaKind == ChromaticKind.PERSPECTIVE) listOf("Transition", "Fall off") else listOf("Blur", "Transparency")
+        val names = if (vm.chromaKind == ChromaticKind.PERSPECTIVE) {
+            listOf(tr("Transition"), tr("Fall off"))
+        } else {
+            listOf(tr("Blur"), tr("Transparency"))
+        }
         val values = vm.chromaValues[vm.chromaKind].orEmpty()
         Row(Modifier.width(620.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             names.forEachIndexed { k, name ->

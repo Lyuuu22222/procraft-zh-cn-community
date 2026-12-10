@@ -1,4 +1,10 @@
-> **简体中文社区版** · [下载安装 APK](https://github.com/Lyuuu22222/ProCraft-zh-CN/releases/tag/v0.0.8-beta-zh-CN) · [中文说明与构建方法](README.zh-CN.md)
+# 绘板 · 简体中文社区版
+
+这是基于 [BearCraft Studios 的 ProCraft](https://github.com/bearcraft-studios/procraft) 独立维护的 Android 简体中文社区构建。
+
+[下载社区版 APK](https://github.com/Lyuuu22222/android-paint-zh-cn/releases/tag/v0.0.8-beta.4-zh-CN) · [中文说明与构建方法](README.zh-CN.md)
+
+## 上游 ProCraft 项目说明
 
 <p align="center">
   <img src="assets/app-icon/procraft-1024.png" alt="ProCraft's app icon: a paintbrush in a warm-to-cool blend on a black tile" width="128">
